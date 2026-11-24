@@ -168,7 +168,12 @@
       "mcp__linear-server__*",
       "Bash(git -C * show *)",
       "Bash(git -C * log *)",
-      "Bash(gh api repos\/AGIHoldings\/monorepo\/actions\/*)"
+      "Bash(gh api repos\/AGIHoldings\/monorepo\/actions\/*)",
+      "Bash(scripts\/break-glass-sql.sh self-test:*)",
+      "Bash(scripts\/break-glass-sql.sh run dev:*)"
+    ],
+    "ask" : [
+      "Bash(scripts\/break-glass-sql.sh run prod:*)"
     ],
     "defaultMode" : "auto"
   },
