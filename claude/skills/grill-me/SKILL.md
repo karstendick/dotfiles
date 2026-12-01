@@ -36,5 +36,7 @@ codebase instead. For each question, provide your recommended answer.
    waiting for the grilling to end.
 7. **Finish with the shared understanding.** When no branch is open, write a short summary:
    each decision and its reason, what is explicitly out of scope, and any question I chose to
-   leave open. Ask me to confirm it, then stop. The `spec` skill turns the confirmed summary
-   into the spec; don't write the spec here, and don't start implementing.
+   leave open. Ask me to confirm it, then stop. Next I'll run either `/spec`, which turns the
+   summary into a spec reviewed on GitHub, or `/implement`, which builds straight from the
+   summary when it is short and clearly right. Either is a normal next step; don't steer me
+   to one. Don't write the spec here, and don't start implementing.

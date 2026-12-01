@@ -1,14 +1,16 @@
 ---
 name: implement
-description: Implement an approved spec end to end — commit, push, open a draft PR with a description, and fix CI until every check is green — then mark the PR ready. Use when the user approves a spec and asks to implement it.
+description: Implement an approved spec, or the confirmed shared understanding from /grill-me when no spec was written, end to end — commit, push, open a draft PR with a description, and fix CI until every check is green — then mark the PR ready. Use when the user approves a spec or a grilling summary and asks to implement it.
 disable-model-invocation: true
 model: sonnet
 ---
 
 # Implement Skill
 
-Implement an approved spec, open its PR, and get it mergeable: up to date with `main`, with
-CI green. The user reviews the finished PR on GitHub; this skill is not done until GitHub
+Implement an approved plan, open its PR, and get it mergeable: up to date with `main`, with
+CI green. The plan is a spec from `/spec` or, when the user skipped `/spec`, the shared
+understanding the conversation reached. Both are valid starting points; a written spec is
+not a precondition. The user reviews the finished PR on GitHub; this skill is not done until GitHub
 reports the PR `CLEAN`.
 
 **Mergeable is where this skill stops; merging is the user's.** Never merge, approve or
@@ -16,8 +18,22 @@ enable auto-merge on a PR. `git-guard.sh` blocks all three. Bringing the branch 
 means merging `main` into this branch (`ci-green` step 2), which leaves the PR open for review.
 
 1. **Check the starting point, and stop if any check fails.**
-   - The spec is named in the arguments, or is the one in `docs/specs/` this session wrote.
-     Being run is the user's approval of that spec; don't ask for it again.
+   - **Find the plan**, in this order: a spec named in the arguments; a spec in `docs/specs/`
+     this session wrote; otherwise the shared understanding in this conversation, normally
+     the closing `/grill-me` summary plus anything the user changed after it. Being run is
+     the user's approval of whichever one it is, so don't ask for it again, and don't ask
+     for a spec: skipping `/spec` was the user's choice. Stop only if the conversation
+     holds no plan at all, or leaves open a decision the work depends on; then ask about
+     that one decision.
+   - **With no spec, record the shared understanding before editing code,** once the
+     session is in its own worktree (next check). Write it to
+     `docs/specs/`, named as the `spec` skill names specs (`<ticket-id>-<short-slug>.md`,
+     lowercased, or `<short-slug>.md` with no ticket). Note at the top that it is the
+     confirmed `/grill-me` summary, implemented without a separate spec. Then give each
+     decision with its reason, what is out of scope, and any question left open. Copy what
+     was agreed; don't expand it into a full spec or add anything that wasn't discussed.
+     This file is "the spec" for the rest of this skill, for `ci-green` and for `tend-pr`,
+     which can't see this conversation.
    - The session is in a worktree of its own on a branch that isn't `main`. That's normally
      the one `/spec` committed the spec on, with a draft PR already open for it. If it's
      still in the primary checkout, move into a new worktree before editing anything. The
@@ -29,7 +45,8 @@ means merging `main` into this branch (`ci-green` step 2), which leaves the PR o
      yet, stop and ask rather than implementing an outdated spec.
    - Dependencies are installed. A fresh worktree has no `node_modules`, so run `pnpm install`
      at the worktree root before building or testing anything.
-2. **Implement the spec and nothing else.** Leave deferred items and Open Questions alone.
+2. **Implement the spec and nothing else.** Leave deferred items, out-of-scope items and
+   Open Questions alone.
    Fill small mechanical gaps yourself and list them in the report. If the code contradicts a
    decision in the spec, or the work needs a decision the spec doesn't make, stop and ask
    rather than choosing.

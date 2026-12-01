@@ -10,7 +10,8 @@ background: false
 # CI Green Skill
 
 Arguments: `$ARGUMENTS`, the PR number and then the absolute path of the spec the PR
-implements. You're a subagent and can't see the conversation that produced the PR. Read the
+implements. It may be a full spec or a short decision record of a `/grill-me` summary; treat
+either as the spec. You're a subagent and can't see the conversation that produced the PR. Read the
 spec for intent, work in the current directory (the PR's worktree, on its branch), and
 report back when you finish or stop.
 
