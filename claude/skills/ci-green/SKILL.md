@@ -16,7 +16,7 @@ spec for intent, work in the current directory (the PR's worktree, on its branch
 report back when you finish or stop.
 
 **Only the user merges, approves or enables auto-merge on a PR. Never do any of them.**
-`git-guard.sh` blocks all three, and force pushes. Updating the branch with `main` (step 2)
+`git-guard.sh` blocks all three, and force pushes. Updating the branch with `main` (step 3)
 merges `main` into this branch and leaves the PR open.
 
 1. **Get CI green.** Watch the checks in chunks, since a single command times out after 10
@@ -30,7 +30,32 @@ merges `main` into this branch and leaves the PR open.
    - If a fix would change a decision in the spec, or needs one the spec doesn't make, stop
      and report it instead of choosing.
    - After three fix cycles, stop and report what is still failing and what you tried.
-2. **Bring the branch up to date with `main`.** `main` requires branches to be up to date
+2. **Check the coverage report for missing tests.** The goal isn't full coverage, and not
+   every test is worth having. But every significant piece of logic the PR adds should be
+   tested, and a fall in a package's coverage is a sign that one may not be. The
+   `unit-tests` jobs post a coverage comment per package on the PR ("Coverage Report for
+   <package>"), information only, so a green CI doesn't show this. Once CI is green:
+   - **Read the comments for this head.** `gh pr view <number> --json comments` holds them;
+     each ends "Generated … for commit <sha>", and it must be the PR's head, since a comment
+     is rewritten on each push. A package whose totals fell is where to look first. In each
+     comment, the "Changed Files" table gives every changed file's uncovered line ranges,
+     old lines included.
+   - **Find what this PR added and left untested.** For each file with uncovered ranges,
+     read `git diff -U0 origin/main...HEAD -- <file>`: a hunk header `@@ -a,b +c,d @@` adds
+     lines c to c+d-1. A range that overlaps no added hunk is old code; leave it alone. A
+     total that fell only because the PR deleted tested lines needs nothing.
+   - **Test the significant logic among them.** That's code that decides an outcome:
+     a permission or validation rule, a refusal and its status, a branch that changes what
+     is saved or sent, a state a screen shows or hides. Read the spec for what it is for and
+     test that behaviour: call the route or render the component as the spec's user would,
+     and assert the outcome, and check the test fails without the code it covers. Coverage
+     counts only a package's own tests, so a shared rule tested only from other packages
+     shows as a fall in its own; give it a test there if the rule matters. Commit, push, and
+     go back to step 1, which brings fresh comments.
+   - **Leave the rest untested.** A log line, a rethrow, a defensive check that can't
+     usefully be reached, declarations, or wiring that a test would only re-state needs no
+     test. Don't write a test whose only point is to run a line.
+3. **Bring the branch up to date with `main`.** `main` requires branches to be up to date
    before they merge, and `ci-gate` has to pass on the updated head. Once CI is green,
    `git fetch origin main`. If `git merge-base --is-ancestor origin/main HEAD` fails, run
    `git merge --no-edit origin/main`, resolve any conflicts, push, and go back to step 1.
@@ -39,10 +64,11 @@ merges `main` into this branch and leaves the PR open.
    - Before pushing, check `gh pr view <number> --json autoMergeRequest,reviews` and the
      review threads. If auto-merge is armed or anyone has left a review comment, don't
      push; report it, since a push could let the PR merge past that review.
-3. **Finish only when the PR is mergeable.** Mark it ready (`gh pr ready <number>`), then
+4. **Finish only when the PR is mergeable.** Mark it ready (`gh pr ready <number>`), then
    check `gh pr view <number> --json mergeStateStatus`. `CLEAN` means up to date with every
    required check passing, and only then are you done. `BEHIND` means `main` moved again: go
-   back to step 2. For anything else (`BLOCKED`, `DIRTY`, `UNSTABLE`), work out why and fix
+   back to step 3. For anything else (`BLOCKED`, `DIRTY`, `UNSTABLE`), work out why and fix
    it, or report it.
-4. **Report** in a few lines: the PR URL and its final `mergeStateStatus`, each CI fix you
-   made, any flake you reran, and anything you stopped on and why.
+5. **Report** in a few lines: the PR URL and its final `mergeStateStatus`, each CI fix you
+   made, the tests you added from the coverage report and what it flagged that you judged
+   not worth testing, any flake you reran, and anything you stopped on and why.

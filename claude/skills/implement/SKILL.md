@@ -15,7 +15,7 @@ reports the PR `CLEAN`.
 
 **Mergeable is where this skill stops; merging is the user's.** Never merge, approve or
 enable auto-merge on a PR. `git-guard.sh` blocks all three. Bringing the branch up to date
-means merging `main` into this branch (`ci-green` step 2), which leaves the PR open for review.
+means merging `main` into this branch (`ci-green` step 3), which leaves the PR open for review.
 
 1. **Check the starting point, and stop if any check fails.**
    - **Find the plan**, in this order: a spec named in the arguments; a spec in `docs/specs/`
@@ -56,6 +56,10 @@ means merging `main` into this branch (`ci-green` step 2), which leaves the PR o
    Commits get squash-merged, so they exist to make review easier, not for history.
 4. **Verify locally before pushing.** For code changes, run `pnpm lint:full` and the affected
    packages' tests (`pnpm --filter <pkg> test`). Doc-only changes need neither.
+   Then go through the spec's Test Plan item by item and name the test that covers each.
+   That includes work you delegated to subagents: check their tests against the plan, not
+   their reports. A missing rule doesn't show in coverage, so this is the check that
+   catches it; `ci-green` reads the coverage report once CI has run.
    **Don't run `pnpm e2e` locally.** Playwright uses fixed ports (3000 and 8080) and reuses
    any server already listening there, so in a worktree it can test another session's code,
    or the user's own `pnpm dev`, and pass. CI's `e2e` job is the check; step 6 waits for it.
@@ -76,4 +80,5 @@ means merging `main` into this branch (`ci-green` step 2), which leaves the PR o
    - the PR URL and its final state from `ci-green` (`CLEAN` means up to date with `main` and
      CI green),
    - anything that differs from the spec, and the gaps you filled,
-   - any CI fix or flake `ci-green` reported, and anything it stopped on.
+   - any CI fix or flake `ci-green` reported, the tests it added from the coverage report and
+     what it judged not worth testing, and anything it stopped on.
