@@ -12,6 +12,20 @@ description: Write an implementation spec for a feature or fix — from a confir
    actual project field rather than inferring from the title. If there is neither, write the
    spec from the conversation and note at the top of the file that it came from a discussion.
 2. Use this structure: Context → Requirements → Design Decisions → Implementation Plan → Test Plan → Open Questions
+   - **Write Requirements as outcomes.** Each says what must be true and for whom, readable
+     without knowing the code: name the person it serves (a Producer, a Manager) and use the
+     domain's terms (access role, HubSpot owner link), not identifiers. No SQL, constraint
+     definitions, column names or types, function, route or file names, and no "X is gone"
+     items; state the outcome the removal delivers. A rule the database enforces reads as
+     "nothing can save one without it", and zero downtime as what keeps working, for whom,
+     and when. The mechanism goes in Design Decisions with its reason, and the files and lines
+     in the Implementation Plan, at both depths below. A `/grill-me` summary records
+     decisions as mechanism; translate them here, don't copy them.
+   - For example, not `` `users` has the CHECK `"isActive" = false OR "accessRole" <> 'PRODUCER'
+     OR "hubspotOwnerId" IS NOT NULL` `` but "Every active Producer has a HubSpot owner link,
+     and nothing can save one without it. A deactivated Producer is exempt." And not
+     "`RouteDef.roles` and `requireRole` are gone" but "A person's access role alone decides
+     what they can do."
 3. **Choose the depth from the arguments.**
    - **Default — a decision record.** The session that wrote the spec implements it, so it
      already holds the research. Record each decision with its reason, what's in and out of
