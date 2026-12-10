@@ -64,7 +64,11 @@ merges `main` into this branch and leaves the PR open.
    - Before pushing, check `gh pr view <number> --json autoMergeRequest,reviews` and the
      review threads. If auto-merge is armed or anyone has left a review comment, don't
      push; report it, since a push could let the PR merge past that review.
-4. **Finish only when the PR is mergeable.** Mark it ready (`gh pr ready <number>`), then
+4. **Finish only when the PR is mergeable.** If the title still starts with
+   `[Spec, not ready for review]`, or the body still opens with "Not ready for review",
+   stop and report it rather than marking the PR ready: `/pr-description` should have
+   removed both, and a ready PR that says it isn't ready confuses its reviewer.
+   Otherwise mark it ready (`gh pr ready <number>`), then
    check `gh pr view <number> --json mergeStateStatus`. `CLEAN` means up to date with every
    required check passing, and only then are you done. `BEHIND` means `main` moved again: go
    back to step 3. For anything else (`BLOCKED`, `DIRTY`, `UNSTABLE`), work out why and fix

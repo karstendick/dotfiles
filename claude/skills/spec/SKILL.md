@@ -57,9 +57,13 @@ description: Write an implementation spec for a feature or fix — from a confir
    - Commit only the spec (`git add <spec path>`, never `-A`) and push with
      `git push -u origin HEAD`.
    - Open a draft PR with `gh pr create --draft`. Title it the way the repo titles its PRs
-     (check `gh pr list --state merged --limit 5`), e.g. `[AGI-123] <ticket title>`. In the
-     body, say that the PR holds only the spec for now and that the implementation follows
-     once the spec is approved, then link the spec.
+     (check `gh pr list --state merged --limit 5`), with `[Spec, not ready for review] ` in
+     front, e.g. `[Spec, not ready for review] [AGI-123] <ticket title>`. Start the body with
+     the line "**Not ready for review.** This draft holds only a spec that the author is
+     still reviewing; the implementation follows on this PR once the spec is approved." Then
+     link the spec. A draft only stops GitHub from requesting a code owner's review; anyone
+     can still open and review it, so the title and that first line are what tell another
+     reviewer it isn't waiting on them. Don't @-mention anyone in the body.
    - Give the user two links: the spec in the PR's **Files changed** tab
      (`<PR URL>/files`), where they leave inline comments, and the rendered file
      (`<repo URL>/blob/<branch>/<spec path>`).

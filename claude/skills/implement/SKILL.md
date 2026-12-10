@@ -66,6 +66,9 @@ means merging `main` into this branch (`ci-green` step 3), which leaves the PR o
 5. **Open the PR as a draft.** Push with `git push -u origin HEAD`, then run `/pr-description
    --draft`. If `/spec` already opened a draft PR for this branch, that updates it: its
    description said the PR held only the spec, and now it describes the implementation.
+   Its title loses the `[Spec, not ready for review]` prefix and its body loses the
+   "Not ready for review" line, since `/pr-description` writes both afresh; check that
+   they're gone.
    If the change can't deploy with zero downtime, the description must say so and
    give the plan, per the repo's CLAUDE.md.
 6. **Get the PR mergeable with the `ci-green` skill.** Invoke it with the PR number and the

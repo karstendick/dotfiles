@@ -79,6 +79,9 @@ Use the argument as `$ARGUMENTS` if provided.
      don't rely on the branch alone. The bracketed ID is also what links the PR to the ticket
      in Linear.
    - Otherwise: a plain short title (under 70 characters)
+   - Never carry over a `[Spec, not ready for review]` prefix from the current title. `/spec`
+     adds it while the PR holds only a spec, and once this command describes the
+     implementation the PR is no longer that.
 
 6. **Upload** — write the body to `/tmp/pr-<number>-body.md`, or `/tmp/pr-<branch>-body.md` when
    there is no number yet. Then, depending on what step 1 found:
