@@ -216,7 +216,7 @@ by hand.
 - **The CI stretch runs as a Sonnet subagent (2026-11-05).** On the first full day, Sonnet
   was only 18% of my spend. When a background CI watch finishes, Claude continues in a new
   turn on the session's model, so every CI-fixing round ran on Opus. `/implement` now hands
-  watching CI, fixing it, updating with `main` and marking ready to `ci-green`, a skill with
+  watching CI, fixing it and updating with `main` to `ci-green`, a skill with
   `context: fork` and `model: sonnet` that `/implement` waits on. That keeps the whole
   stretch in one turn, on Sonnet. A subagent can't see the conversation, so it gets the PR
   number and the spec's path, and stops to report if a fix needs a decision.
@@ -283,18 +283,25 @@ Running `/implement <spec>` is how I approve a spec, and it ships it. It does th
 5. Pushes and runs `/pr-description --draft`.
 6. Hands the rest to `ci-green`, a Sonnet subagent: it fixes CI until every check is green
    (one rerun for a failure unrelated to the diff, three fix cycles at most), brings the
-   branch up to date with `main` by merging `origin/main` and never rebasing, marks the PR
-   ready, and is done only when GitHub reports it `CLEAN`.
+   branch up to date with `main` by merging `origin/main` and never rebasing, and is done
+   only when every required check passes on an up-to-date head. It leaves the PR a draft
+   (2026-12-14).
 7. Reports what it shipped.
 
 **Why "up to date" is part of done (2026-11-04).** `main`'s ruleset sets
 `strict_required_status_checks_policy: true`, so a PR has to be up to date with `main`,
 with `ci-gate` passing on that head, before it can merge. No approving review is required,
 so `mergeStateStatus: CLEAN` is exactly "ready to merge". PR #597, the first from this
-workflow, arrived green but `BEHIND`.
+workflow, arrived green but `BEHIND`. On a draft, `mergeStateStatus` can read `DRAFT` or
+`BLOCKED` whatever CI says, so `ci-green` and `tend-pr` check a draft's three parts
+directly: `mergeable`, `git merge-base --is-ancestor origin/main HEAD`, and
+`gh pr checks --required`.
 
-A draft becoming ready is my signal that it's done. It's also when managed Code Review runs
-on *Once after PR creation*, since that setting skips drafts. CI median is ~5 min, with the
+**I mark PRs ready, not Claude (2026-12-14).** `/implement` used to mark the PR ready once CI
+was green. Now it leaves the PR a draft, and I mark it ready after I've looked at it, so a
+ready PR means I've seen it, not just that CI passed. `git-guard.sh` blocks `gh pr ready`
+(but not `--undo`) and the `markPullRequestReadyForReview` mutation. Marking it ready is also
+when managed Code Review runs on *Once after PR creation*, since that setting skips drafts. CI median is ~5 min, with the
 slowest of the last 30 runs at 17 min, and 7 of those 30 needed a second attempt.
 
 What changed:
@@ -532,8 +539,8 @@ Each phase is small and reversible, and I'd live with each for a few days before
 | 0 | Quick-win settings (§1) | Fewer classifier blocks; the next Bedrock outage falls back instead of going silent |
 | 1 | iTerm2 integration + agent view, existing worktrees, no skill changes (§2) **(done 2026-11-04)** | A week without opening VS Code for Claude work |
 | 2 | `/grill-me` skill (done 2026-11-04); `/spec` rewritten as a decision record with `--handoff` (done 2026-11-04); `/implement` on Sonnet (§3) (done 2026-11-04) | Next three specs arrive without trimming; Sonnet's share of Bedrock spend grows |
-| 3 | `/implement` → draft PR → green CI → ready (done 2026-11-04); review on GitHub with `/loop` (§4) | One spec shipped by `/implement` to a green PR, reviewed on GitHub, and fixed by the loop |
-| 4 | `defaultToAgentsView` so a bare `claude` opens agent view (§2); `/start-ticket` cut to its Linear half; `/pr-description` takes the ticket ID from the spec; `/implement` worktree check, `pnpm install`, no local e2e (§3, §5) **(done 2026-11-04)** | One `/start-ticket AGI-123` dispatched from agent view reaches a green, ready PR with no worktree commands from me |
+| 3 | `/implement` → draft PR → green CI (done 2026-11-04; I mark it ready since 2026-12-14); review on GitHub with `/loop` (§4) | One spec shipped by `/implement` to a green PR, reviewed on GitHub, and fixed by the loop |
+| 4 | `defaultToAgentsView` so a bare `claude` opens agent view (§2); `/start-ticket` cut to its Linear half; `/pr-description` takes the ticket ID from the spec; `/implement` worktree check, `pnpm install`, no local e2e (§3, §5) **(done 2026-11-04)** | One `/start-ticket AGI-123` dispatched from agent view reaches a green draft PR with no worktree commands from me |
 
 ## Verify first
 
@@ -585,7 +592,8 @@ Spikes to settle the **(unverified)** points, each a few minutes:
    review on GitHub rather than locally. *Recommendation:* yes. The PR becomes the review
    surface and `/loop` works off it.
    _Resolved 2026-11-04: yes. `/implement` opens a draft and marks it ready when CI is
-   green (§4)._
+   green (§4)._ _Changed 2026-12-14: `/implement` leaves the green PR a draft, and I mark it
+   ready._
 4. **Enable managed Code Review on the Team plan?** It's an Owner action that bills usage
    credits to the org, with a spend cap. At our volume it's likely **$2,500–4,000 a month**
    if every PR is reviewed, against ~$1 per review for competitors and plain Bedrock tokens
@@ -613,13 +621,16 @@ How a ticket goes from now on.
 5. **Spec:** `/spec` writes the decision record, Claude moves into its own worktree, and the
    spec opens in VS Code (`code`). I read it to check it matches what we decided. It should have no Open Questions beyond any I chose to leave open.
 6. **Ship:** run `/implement`, which is my approval of the spec. Claude commits, opens a draft PR,
-   fixes CI until it's green, and keeps the branch up to date with `main`. Then it marks the
-   PR ready, and it's done when GitHub reports the PR mergeable. I detach and move on.
-7. **Review on GitHub:** when the PR is ready (with managed Code Review's comments, if the
-   pilot is on), I review line by line and leave comments.
+   fixes CI until it's green, and keeps the branch up to date with `main`. It's done when
+   every required check passes on an up-to-date head, and it leaves the PR a draft. I detach
+   and move on.
+7. **Review on GitHub:** when `/implement` reports the draft green, I look it over and mark
+   it ready, which starts managed Code Review if the pilot is on. Then I review line by line
+   and leave comments.
 8. **Address feedback:** attach to the session from agent view (its row shows the PR's `#N`) and
    run bare `/loop`, then detach. It fixes what my comments ask for, replies on each thread,
-   fixes CI, and stops itself once the PR is `CLEAN` with every comment handled. Repeat 7–8
+   fixes CI, and stops itself once the PR is `CLEAN` (for a draft: up to date, no
+   conflicts, required checks green) with every comment handled. It never marks it ready. Repeat 7–8
    until it's ready to merge.
 9. **Merge and clean up:** merge on GitHub. In agent view, press `Ctrl+X` twice on the
    session's row, which deletes the session and its worktree. Or let finished sessions

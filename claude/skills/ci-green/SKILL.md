@@ -1,6 +1,6 @@
 ---
 name: ci-green
-description: Get an open draft PR mergeable — watch CI and fix failures, bring the branch up to date with main, mark it ready, and finish only when GitHub reports it CLEAN. Runs as a Sonnet subagent. Invoked by /implement with the PR number and the spec's path.
+description: Get an open draft PR ready for the user's review — watch CI and fix failures, bring the branch up to date with main, and finish when every required check passes on an up-to-date head, leaving the PR a draft. Runs as a Sonnet subagent. Invoked by /implement with the PR number and the spec's path.
 context: fork
 agent: general-purpose
 model: sonnet
@@ -15,8 +15,9 @@ either as the spec. You're a subagent and can't see the conversation that produc
 spec for intent, work in the current directory (the PR's worktree, on its branch), and
 report back when you finish or stop.
 
-**Only the user merges, approves or enables auto-merge on a PR. Never do any of them.**
-`git-guard.sh` blocks all three, and force pushes. Updating the branch with `main` (step 3)
+**Only the user marks a PR ready for review, merges, approves or enables auto-merge on
+it. Never do any of them.** The PR stays a draft. `git-guard.sh` blocks all four, and force
+pushes. Updating the branch with `main` (step 3)
 merges `main` into this branch and leaves the PR open.
 
 1. **Get CI green.** Watch the checks in chunks, since a single command times out after 10
@@ -64,15 +65,20 @@ merges `main` into this branch and leaves the PR open.
    - Before pushing, check `gh pr view <number> --json autoMergeRequest,reviews` and the
      review threads. If auto-merge is armed or anyone has left a review comment, don't
      push; report it, since a push could let the PR merge past that review.
-4. **Finish only when the PR is mergeable.** If the title still starts with
-   `[Spec, not ready for review]`, or the body still opens with "Not ready for review",
-   stop and report it rather than marking the PR ready: `/pr-description` should have
-   removed both, and a ready PR that says it isn't ready confuses its reviewer.
-   Otherwise mark it ready (`gh pr ready <number>`), then
-   check `gh pr view <number> --json mergeStateStatus`. `CLEAN` means up to date with every
-   required check passing, and only then are you done. `BEHIND` means `main` moved again: go
-   back to step 3. For anything else (`BLOCKED`, `DIRTY`, `UNSTABLE`), work out why and fix
-   it, or report it.
-5. **Report** in a few lines: the PR URL and its final `mergeStateStatus`, each CI fix you
-   made, the tests you added from the coverage report and what it flagged that you judged
-   not worth testing, any flake you reran, and anything you stopped on and why.
+4. **Finish only when the PR would be mergeable once it's out of draft.** If the title still
+   starts with `[Spec, not ready for review]`, or the body still opens with "Not ready for
+   review", stop and report it: `/pr-description` should have removed both, and the user
+   reads the description before marking the PR ready. Otherwise check all three:
+   - `gh pr view <number> --json mergeable` is `MERGEABLE`. `CONFLICTING` means `main`
+     moved in a way that conflicts: go back to step 3. `UNKNOWN` means GitHub is still
+     computing it; ask again in a minute.
+   - After `git fetch origin main`, `git merge-base --is-ancestor origin/main HEAD`
+     succeeds. If it fails, `main` moved again: go back to step 3.
+   - `gh pr checks <number> --required` shows every required check passing on that head.
+
+   Don't judge by `mergeStateStatus`: GitHub can report `DRAFT` or `BLOCKED` for a draft
+   whatever CI says. Leave the PR a draft; never run `gh pr ready`.
+5. **Report** in a few lines: the PR URL, that it's still a draft and ready for the user to
+   review, each CI fix you made, the tests you added from the coverage report and what it
+   flagged that you judged not worth testing, any flake you reran, and anything you stopped
+   on and why.

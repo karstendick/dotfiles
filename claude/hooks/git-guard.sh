@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse hook for Bash: Claude commits and pushes feature branches on its own, so refuse
-# what must never happen without me: merging, approving or auto-merging a PR, committing or
-# pushing on main, any force push, and skipping hooks. Exit 2 blocks the tool call and shows
-# stderr to Claude.
+# what must never happen without me: marking a PR ready for review, merging, approving or
+# auto-merging it, committing or pushing on main, any force push, and skipping hooks. Exit 2
+# blocks the tool call and shows stderr to Claude.
 set -euo pipefail
 
 input=$(cat)
@@ -17,15 +17,20 @@ block() {
   exit 2
 }
 
-# Only the user merges or approves PRs; that's how he keeps review of the codebase.
-only_user="Only the user merges, approves or auto-merges PRs. Tell him the PR is ready instead."
+# Only the user marks PRs ready, merges or approves them; that's how he keeps review of the
+# codebase. `gh pr ready --undo` turns a PR back into a draft, so it stays allowed.
+only_user="Only the user marks PRs ready for review, merges, approves or auto-merges them. Leave the PR a draft and tell him it's ready for his review instead."
 grep -qE '(^|[;&|(]|\s)gh\s+pr\s+merge\b' <<<"$cmd" && block "gh pr merge. $only_user"
+if grep -qE '(^|[;&|(]|\s)gh\s+pr\s+ready\b' <<<"$cmd" &&
+  ! grep -qE '(^|[;&|(]|\s)gh\s+pr\s+ready\b[^;&|]*\s--undo\b' <<<"$cmd"; then
+  block "gh pr ready. $only_user"
+fi
 grep -qE '(^|[;&|(]|\s)gh\s+pr\s+review\b[^;&|]*\s(--approve|-a)\b' <<<"$cmd" &&
   block "gh pr review --approve. $only_user"
 # The same through the API, where the mutation or endpoint sits inside quotes.
 if grep -qE '(^|[;&|(]|\s)gh\s+api\b' <<<"$raw"; then
-  grep -qE 'enablePullRequestAutoMerge|mergePullRequest|enqueuePullRequest|pulls/[0-9]+/merge\b|APPROVE' <<<"$raw" &&
-    block "a PR merge, auto-merge, merge-queue or approval through gh api. $only_user"
+  grep -qE 'markPullRequestReadyForReview|enablePullRequestAutoMerge|mergePullRequest|enqueuePullRequest|pulls/[0-9]+/merge\b|APPROVE' <<<"$raw" &&
+    block "a PR ready-for-review, merge, auto-merge, merge-queue or approval through gh api. $only_user"
 fi
 
 # Only commands that run git commit or git push, including `git -C <dir> …` and `git -c k=v …`.

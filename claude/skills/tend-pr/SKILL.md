@@ -6,17 +6,25 @@ model: sonnet
 
 # Tend PR Skill
 
-Tend this branch's pull request and nothing else. Only I merge, approve or enable auto-merge
-on a PR. Never do any of them; when the PR is ready, tell me. Each iteration:
+Tend this branch's pull request and nothing else. Only I mark a PR ready for review, merge,
+approve or enable auto-merge on it. Never do any of them: if the PR is a draft, it stays one,
+and when it's done, tell me. Each iteration:
 
-1. **Read the PR's state first:** `gh pr view --json state,mergeStateStatus,autoMergeRequest`,
-   and the review threads.
+1. **Read the PR's state first:**
+   `gh pr view --json state,isDraft,mergeable,mergeStateStatus,autoMergeRequest`, and the
+   review threads. GitHub can report `DRAFT` or `BLOCKED` as a draft's `mergeStateStatus`
+   whatever CI says, so for a draft read its state from these instead:
+   - **Up to date:** after `git fetch origin main`, `git merge-base --is-ancestor
+     origin/main HEAD` succeeds. If it fails, treat the PR as `BEHIND`.
+   - **No conflicts:** `mergeable` is `MERGEABLE`. `CONFLICTING` is the same as `DIRTY`.
+   - **CI green:** `gh pr checks --required` shows every required check passing. With all
+     three, treat the draft as `CLEAN`.
 2. **Stop the loop when there's nothing left to do on the PR,** and say why:
    - **It's merged or closed:** report its final state.
    - **It's done for this round:** `mergeStateStatus` is `CLEAN` (CI green, up to date with
      `main`), every review comment is addressed and replied to on its thread, and no comment
-     is held waiting for my answer. Report that the PR is ready for my review or merge. I'll
-     run `/loop` again after my next review.
+     is held waiting for my answer. Report that the PR is ready for my review or merge, and
+     say if it's still a draft. I'll run `/loop` again after my next review.
 
    Stopping means ending the loop for good: cancel the wakeup and stop any Monitor you
    started. A held comment keeps the loop running, since there's work to do once I answer.
