@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement an approved spec, or the confirmed shared understanding from /grill-me when no spec was written, end to end — commit, push, open a draft PR with a description, and fix CI until every check is green — then leave the PR a draft for the user to mark ready. Use when the user approves a spec or a grilling summary and asks to implement it.
+description: Implement an approved spec, or the confirmed shared understanding from /grill-me when no spec was written, end to end — commit, review it with fresh eyes, push, open a draft PR with a description, and fix CI until every check is green — then leave the PR a draft for the user to mark ready. Use when the user approves a spec or a grilling summary and asks to implement it.
 disable-model-invocation: true
 model: sonnet
 ---
@@ -71,8 +71,16 @@ the lockfile's package manager). If neither settles it, ask rather than guess.
    **Run end-to-end tests locally only if the repo's `CLAUDE.md` says a local run tests this
    worktree's own code.** A run that reuses a server already listening on a fixed port can
    test another session's code, or the user's own dev server, and still pass. Either way,
-   CI's end-to-end job is the check that counts; step 6 waits for it.
-5. **Open the PR as a draft.** Push with `git push -u origin HEAD`, then run `/pr-description
+   CI's end-to-end job is the check that counts; step 7 waits for it.
+5. **Review with fresh eyes before the first push.** Run the `review-cycle` skill, passing
+   the spec's absolute path and the round number. It has the built-in `/code-review`, which
+   hasn't seen this conversation, review the branch against `main`; then you judge each
+   finding, fix the correct ones within the spec, and record the rest with a reason. Run
+   another round if this one fixed anything, up to three rounds in all; stop sooner when a
+   round fixes nothing. Keep every round's report: step 6 puts the findings in the PR
+   description. A held finding doesn't stop the work; it goes in the description for the
+   user to decide.
+6. **Open the PR as a draft.** Push with `git push -u origin HEAD`, then run `/pr-description
    --draft`. If `/spec` already opened a draft PR for this branch, that updates it: its
    description said the PR held only the spec, and now it describes the implementation.
    Its title loses the `[Spec, not ready for review]` prefix and its body loses the
@@ -80,7 +88,9 @@ the lockfile's package manager). If neither settles it, ask rather than guess.
    they're gone.
    If the change can't deploy with zero downtime, the description must say so and
    give the plan, per the repo's CLAUDE.md.
-6. **Get the PR ready for review with the `ci-green` skill.** Invoke it with the PR number
+   The description gets a Self-review section from step 5's reports: how many rounds ran,
+   how many findings were fixed, and each held and rejected finding with its reason.
+7. **Get the PR ready for review with the `ci-green` skill.** Invoke it with the PR number
    and the spec's absolute path, and wait for its report. It runs as a Sonnet subagent: it
    watches CI and fixes failures, brings the branch up to date with `main`, and finishes
    only when every required check passes on an up-to-date head. It leaves the PR a draft:
@@ -88,10 +98,12 @@ the lockfile's package manager). If neither settles it, ask rather than guess.
    whole stretch on Sonnet and in this turn, instead of new turns on the session's model
    each time CI finishes. If it stops on something that needs a decision, take that to
    the user rather than working around it.
-7. **Report.** If the scope moved during the work, re-run `/pr-description` so the
+8. **Report.** If the scope moved during the work, re-run `/pr-description` so the
    description matches the diff. Then report:
    - the PR URL, that it's still a draft for the user to review and mark ready, and its
      final state from `ci-green` (up to date with `main`, required checks passing),
    - anything that differs from the spec, and the gaps you filled,
+   - the self-review: rounds run, findings fixed, and each held finding, since those wait
+     on the user,
    - any CI fix or flake `ci-green` reported, the tests it added from the coverage report and
      what it judged not worth testing, and anything it stopped on.
