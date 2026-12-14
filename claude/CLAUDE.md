@@ -21,6 +21,26 @@
 
 - When a user defers a decision or marks something as out-of-scope, do not implement it. Respect deferred items strictly.
 
+## Changing my dotfiles from another repo's session
+
+`~/git/dotfiles` holds my Claude Code config: `~/.claude/{CLAUDE.md,settings.json,skills,commands}`
+are symlinks into `~/git/dotfiles/claude/`. Change it from any session, including one launched in
+the monorepo, like this:
+
+- **Work in a dotfiles worktree, never the main checkout.** The main checkout is my live config,
+  on `master`, and often holds uncommitted changes of mine. Create the worktree with
+  `git -C ~/git/dotfiles worktree add -b <branch> ~/git/dotfiles/.claude/worktrees/<name> origin/master`,
+  and edit files at that path.
+- **Run every dotfiles git command as `git -C <that worktree path> …`.** `cd` doesn't help: the
+  git guard and Claude Code's own checks read the session's directory, not a `cd`.
+- **Do this before isolating the session in another repo's worktree.** Once a session is in, say,
+  a monorepo worktree, Claude Code refuses git anywhere else, and `EnterWorktree` can't enter a
+  worktree of an unrelated repo. If the work needs both, finish one repo's commits before the
+  other's, and exit the first worktree in between.
+- **Keep it to one branch and one PR** for related dotfiles changes, unless I ask for more.
+- Changes go live only when I merge to `master`, because the symlinks point at the main
+  checkout.
+
 ## Linear Integration
 
 - For Linear tickets, always read the actual project field and full ticket details (including images/attachments) rather than inferring from titles.

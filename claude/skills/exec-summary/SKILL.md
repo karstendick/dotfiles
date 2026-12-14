@@ -10,6 +10,11 @@ deliverable is **one draft per Linear project**, ready to paste into that projec
 update. It is not a list of tickets — `weekly-summary` is the detailed, engineer-facing
 version, and this skill borrows its data gathering but not its output.
 
+The updates report **how much engineering worked on, not just how much code shipped.**
+Reviews, investigations, judgement calls and evidence are work, and they count, both in
+ticket counts and in the security numbers. Never leave out work a person did because no
+code change came of it.
+
 **Show the drafts in chat. Never post a status update to Linear.** Joshua posts them himself.
 
 ## 1. Gather the week's data
@@ -80,21 +85,37 @@ Lead with the Security Report numbers from `weekly-summary` step 5, in his phras
 whether each was fixed the same day it was found, and whether the report held at zero at
 the end of every day.
 
-- **Never call a finding fixed unless a merged change fixed it.** A finding that drops out
-  of the report with no PR behind it was probably dismissed in Aikido — state that it
-  opened, not that it closed, and flag it in the notes (step 5).
+- **Count the work the team did, not only the code it changed.** A finding is addressed if
+  a merged change fixed it, *or* if a person reviewed it and closed it on their judgement:
+  dismissed it as a false positive, ruled it not exploitable, or formally excepted it with a
+  recorded reason. That review is engineering work, and leaving it out undercounts the
+  week. Count these at their severity, in the same totals as the fixed ones. This overrides
+  `weekly-summary` step 5's "leave it out, or footnote it" for any finding with a person's
+  decision behind it.
+  - Find the decision in a Compliance ticket or PR from the week (e.g. "Dismiss Aikido
+    secret-scan false positives…"), or in Aikido's activity log, which names who ignored it.
+  - Word it honestly: say "fixed" only when a merged change fixed it, and say a judgement
+    call was reviewed. For example: "We addressed 2 high and 3 low-severity findings. We
+    fixed the 2 high and reviewed the 3 low, which turned out to be false positives."
+  - Leave out only a finding that disappeared with no person behind it: Aikido's own AI
+    auto-ignore, or a finding that vanished with no ticket, PR or logged human decision.
+    State that it opened, not that it closed, and flag it in the notes (step 5).
+  - If you can't tell whether a person decided, count it and say so in the notes. Never
+    drop a finding silently.
 - **Report auditor findings separately** from the scanner counts — e.g. "We also closed 6
   findings from our auditor's AWS review (4 high, 2 medium)" — then bullet the
   meaningful ones as outcomes. Their severities come from the ticket titles
   (`Security (high) …`). Audit tickets closed with evidence rather than a change still count.
-- A deferred finding (no patched release, formally excepted) is not "addressed."
+- A finding deferred only because no patched release exists yet is not "addressed": that
+  is waiting, not work. A finding someone reviewed and formally excepted with a recorded
+  reason counts, under the rule above.
 
 ## 5. Notes for Joshua, after the drafts
 
 Below the drafts, a short list of anything he should decide before posting, such as:
 
 - A duplicate ticket inflating a count (and the count without it).
-- A security finding that vanished without a fix.
+- A security finding that vanished with no fix and no person's decision behind it.
 - Projects skipped for having no work.
 - Ticket counts that changed because of step 3.
 
