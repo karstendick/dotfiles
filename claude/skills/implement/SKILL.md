@@ -1,20 +1,21 @@
 ---
 name: implement
-description: Implement an approved spec, or the confirmed shared understanding from /grill-me when no spec was written, end to end — commit, push, open a draft PR with a description, and fix CI until every check is green — then mark the PR ready. Use when the user approves a spec or a grilling summary and asks to implement it.
+description: Implement an approved spec, or the confirmed shared understanding from /grill-me when no spec was written, end to end — commit, push, open a draft PR with a description, and fix CI until every check is green — then leave the PR a draft for the user to mark ready. Use when the user approves a spec or a grilling summary and asks to implement it.
 disable-model-invocation: true
 model: sonnet
 ---
 
 # Implement Skill
 
-Implement an approved plan, open its PR, and get it mergeable: up to date with `main`, with
-CI green. The plan is a spec from `/spec` or, when the user skipped `/spec`, the shared
+Implement an approved plan, open its PR as a draft, and get it ready for review: up to date
+with `main`, with CI green. The plan is a spec from `/spec` or, when the user skipped `/spec`, the shared
 understanding the conversation reached. Both are valid starting points; a written spec is
-not a precondition. The user reviews the finished PR on GitHub; this skill is not done until GitHub
-reports the PR `CLEAN`.
+not a precondition. The user reviews the finished PR on GitHub; this skill is not done until every
+required check passes on a head that is up to date with `main`.
 
-**Mergeable is where this skill stops; merging is the user's.** Never merge, approve or
-enable auto-merge on a PR. `git-guard.sh` blocks all three. Bringing the branch up to date
+**A green draft is where this skill stops; the rest is the user's.** The PR stays a draft.
+Never mark it ready for review, merge, approve or enable auto-merge on it: the user marks it
+ready when they've looked at it. `git-guard.sh` blocks all four. Bringing the branch up to date
 means merging `main` into this branch (`ci-green` step 3), which leaves the PR open for review.
 
 **The repo decides its own commands and folders.** Where to put specs, how to install
@@ -79,17 +80,18 @@ the lockfile's package manager). If neither settles it, ask rather than guess.
    they're gone.
    If the change can't deploy with zero downtime, the description must say so and
    give the plan, per the repo's CLAUDE.md.
-6. **Get the PR mergeable with the `ci-green` skill.** Invoke it with the PR number and the
-   spec's absolute path, and wait for its report. It runs as a Sonnet subagent: it watches CI
-   and fixes failures, brings the branch up to date with `main`, marks the PR ready, and
-   finishes only when GitHub reports the PR `CLEAN`. Running it as one subagent call keeps
-   that whole stretch on Sonnet and in this turn, instead of new turns on the session's
-   model each time CI finishes. If it stops on something that needs a decision, take that to
+6. **Get the PR ready for review with the `ci-green` skill.** Invoke it with the PR number
+   and the spec's absolute path, and wait for its report. It runs as a Sonnet subagent: it
+   watches CI and fixes failures, brings the branch up to date with `main`, and finishes
+   only when every required check passes on an up-to-date head. It leaves the PR a draft:
+   only the user marks a PR ready for review. Running it as one subagent call keeps that
+   whole stretch on Sonnet and in this turn, instead of new turns on the session's model
+   each time CI finishes. If it stops on something that needs a decision, take that to
    the user rather than working around it.
 7. **Report.** If the scope moved during the work, re-run `/pr-description` so the
    description matches the diff. Then report:
-   - the PR URL and its final state from `ci-green` (`CLEAN` means up to date with `main` and
-     CI green),
+   - the PR URL, that it's still a draft for the user to review and mark ready, and its
+     final state from `ci-green` (up to date with `main`, required checks passing),
    - anything that differs from the spec, and the gaps you filled,
    - any CI fix or flake `ci-green` reported, the tests it added from the coverage report and
      what it judged not worth testing, and anything it stopped on.
