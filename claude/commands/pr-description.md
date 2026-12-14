@@ -67,6 +67,13 @@ Use the argument as `$ARGUMENTS` if provided.
    Call out anything that needs special attention: large mechanical diffs, breaking changes, things left for follow-up.
    ```
 
+   Add a `## Self-review` section, after Notes for Reviewers, when this session ran the
+   `review-cycle` skill on the branch, and keep it when updating a PR that has one. Say how
+   many rounds ran and how many findings were fixed, then list each held finding (outside
+   the spec, waiting on the user) and each rejected one, with `file:line` and its one-line
+   reason. Don't list the fixed ones; the diff shows them. With nothing held or rejected,
+   say so in one line.
+
    Guidelines:
    - Be concise. Reviewers skim.
    - Group related changes; don't just list commits.
