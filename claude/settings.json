@@ -1,13 +1,13 @@
 {
-  "agentPushNotifEnabled" : true,
-  "alwaysThinkingEnabled" : true,
-  "attribution" : {
-    "commit" : "",
-    "pr" : "",
-    "sessionUrl" : false
+  "agentPushNotifEnabled": true,
+  "alwaysThinkingEnabled": true,
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   },
-  "autoMode" : {
-    "environment" : [
+  "autoMode": {
+    "environment": [
       "### Org-wide",
       "**Organization**: AGIHoldings (github.com\/AGIHoldings) — scoped to this repo's remote",
       "**Cloud provider(s)**: AWS (ECS Fargate, RDS, S3, SQS) — per README; prior GCP stack decommissioned",
@@ -34,42 +34,53 @@
       "**Org-specific CLIs**: None configured",
       "Routine actions under this repo's path (\/Users\/joshua\/git\/monorepo) are treated as scoped to the trusted repo above"
     ],
-    "soft_deny" : [
+    "soft_deny": [
       "$defaults",
       "Bash(aws s3 rb:*) in AGIHoldings\/monorepo context — cloud storage mass delete carve-out already covered by defaults, but explicit AWS bucket deletes scoped to agi-documents-prod and agi-security-report-* should stay soft-blocked",
       "Bash(aws secretsmanager delete-secret:*) scoped to this repo's AWS account"
     ]
   },
-  "enabledPlugins" : {
-    "posthog@posthog" : false
+  "enabledPlugins": {
+    "posthog@posthog": false
   },
-  "extraKnownMarketplaces" : {
-    "posthog" : {
-      "source" : {
-        "repo" : "PostHog\/ai-plugin",
-        "source" : "github"
+  "extraKnownMarketplaces": {
+    "posthog": {
+      "source": {
+        "repo": "PostHog\/ai-plugin",
+        "source": "github"
       }
     }
   },
-  "fallbackModel" : [
+  "fallbackModel": [
     "sonnet"
   ],
-  "hooks" : {
-    "PreToolUse" : [
+  "hooks": {
+    "PreToolUse": [
       {
-        "hooks" : [
+        "hooks": [
           {
-            "command" : "\"$HOME\/git\/dotfiles\/claude\/hooks\/git-guard.sh\"",
-            "type" : "command"
+            "command": "\"$HOME\/git\/dotfiles\/claude\/hooks\/git-guard.sh\"",
+            "type": "command"
           }
         ],
-        "matcher" : "Bash"
+        "matcher": "Bash"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
       }
     ]
   },
-  "model" : "opus",
-  "permissions" : {
-    "allow" : [
+  "model": "opus",
+  "permissions": {
+    "allow": [
       "WebSearch",
       "WebFetch",
       "Bash(gh pr view:*)",
@@ -172,12 +183,12 @@
       "Bash(scripts\/break-glass-sql.sh self-test:*)",
       "Bash(scripts\/break-glass-sql.sh run dev:*)"
     ],
-    "ask" : [
+    "ask": [
       "Bash(scripts\/break-glass-sql.sh run prod:*)"
     ],
-    "defaultMode" : "auto"
+    "defaultMode": "auto"
   },
-  "promptCacheTtl" : "1h",
-  "showThinkingSummaries" : true,
-  "theme" : "dark"
+  "promptCacheTtl": "1h",
+  "showThinkingSummaries": true,
+  "theme": "dark"
 }
