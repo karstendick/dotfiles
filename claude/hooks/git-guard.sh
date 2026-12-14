@@ -36,18 +36,26 @@ grep -qE '(^|\s)--no-verify\b' <<<"$cmd" && block "--no-verify skips the pre-com
 grep -qE 'git(\s+-[Cc]\s+\S+)*\s+commit\b[^;&|]*\s-[a-zA-Z]*n' <<<"$cmd" &&
   block "git commit -n skips the pre-commit hook. Fix what the hook reports instead."
 
-if grep -qE 'git(\s+-[Cc]\s+\S+)*\s+push\b' <<<"$cmd"; then
-  grep -qE '\s(--force|--force-with-lease|--force-if-includes|-[a-zA-Z]*f)\b|\s\+[^[:space:]]+' <<<"$cmd" &&
-    block "force pushes are never allowed. Push a new commit instead."
-  grep -qE '\spush\b[^;&|]*\s(\S+:)?(refs/heads/)?main(\s|$)' <<<"$cmd" &&
-    block "pushing to main. Push the feature branch and open a PR."
-fi
-
-# The branch the command runs on: the -C directory if given, else the session's cwd.
+# The repo the command runs in: the -C directory if given, else the session's cwd.
 dir=$(grep -oE 'git\s+-C\s+\S+' <<<"$cmd" | head -1 | awk '{print $3}' || true)
 dir=${dir:-$cwd}
 dir=${dir/#\~/$HOME}
+
+# Protected branches: main, master, and whatever origin's default branch is. Not every repo
+# calls it main (dotfiles uses master), and a guard that names only main leaves those open.
+default=$(git -C "${dir:-.}" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || true)
+default=${default#origin/}
+protected="main|master${default:+|$default}"
+
+if grep -qE 'git(\s+-[Cc]\s+\S+)*\s+push\b' <<<"$cmd"; then
+  grep -qE '\s(--force|--force-with-lease|--force-if-includes|-[a-zA-Z]*f)\b|\s\+[^[:space:]]+' <<<"$cmd" &&
+    block "force pushes are never allowed. Push a new commit instead."
+  grep -qE "\\spush\\b[^;&|]*\\s(\\S+:)?(refs/heads/)?($protected)(\\s|\$)" <<<"$cmd" &&
+    block "pushing to a protected branch ($protected). Push the feature branch and open a PR."
+fi
+
 branch=$(git -C "${dir:-.}" branch --show-current 2>/dev/null || true)
-[[ $branch == main ]] && block "the checkout at ${dir:-.} is on main. Work on the ticket's feature branch in its worktree."
+[[ -n $branch ]] && grep -qxE "$protected" <<<"$branch" &&
+  block "the checkout at ${dir:-.} is on $branch. Work on a feature branch in its worktree."
 
 exit 0
