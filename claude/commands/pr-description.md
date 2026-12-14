@@ -32,8 +32,9 @@ Use the argument as `$ARGUMENTS` if provided.
 
    If the diff is too large for GitHub's API, use local git commands instead.
 
-   From the stat, note whether the branch changes a screen: in this monorepo, files under
-   `apps/agi-os/src/app/` or `apps/agi-os/src/components/` other than tests.
+   From the stat, note whether the branch changes a screen. Which paths hold screens is the
+   repo's to say: use what its `CLAUDE.md` files name, and if they name nothing, judge from
+   the diff. Tests never count.
 
 3. **Screenshots, when the branch changes what a user sees.** If it adds or visibly changes a
    screen, dialog, form, navigation or what a user can do, and the PR has no Screenshots section
@@ -74,7 +75,7 @@ Use the argument as `$ARGUMENTS` if provided.
 5. **Derive the title** — a concise title from the ticket and commits:
    - Format: `[TICKET-ID] Short description` when the work has a Linear/Jira ticket. Look for
      the ID, in this order: the ticket the conversation is about, a spec on the branch named
-     `docs/specs/<ticket-id>-….md`, then the branch name (e.g. `agi-69` → `AGI-69`). Branches
+     `<ticket-id>-….md` in the repo's spec folder, then the branch name (e.g. `agi-69` → `AGI-69`). Branches
      Claude creates for its own worktrees are named `worktree-…` and usually carry no ID, so
      don't rely on the branch alone. The bracketed ID is also what links the PR to the ticket
      in Linear.

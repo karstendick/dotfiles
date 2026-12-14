@@ -43,8 +43,10 @@ description: Write an implementation spec for a feature or fix — from a confir
 5. Mark deferred items clearly and do not implement them
 6. When an Open Question gets answered, append the answer to the question (e.g. `_Resolved: ..._`).
    Never delete the question — the spec is a record of what was considered, not just what was decided.
-7. Write the spec to `docs/specs/`, named:
-   - If that directory already has specs, follow their existing naming and format — that convention
+7. Write the spec to the folder the repo's `CLAUDE.md` names for specs. If it names none, use the
+   folder the repo's existing specs are in. If there are none, ask where specs go rather than
+   picking a folder. Name it:
+   - If that folder already has specs, follow their existing naming and format — that convention
      wins over the rules below.
    - With a ticket: `<ticket-id>-<short-slug>.md`, lowercased (e.g. `agi-123-retry-backoff.md`).
    - Without a ticket: `<short-slug>.md` (e.g. `solve-replay-animation.md`). Do not invent a ticket

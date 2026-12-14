@@ -17,9 +17,15 @@ reports the PR `CLEAN`.
 enable auto-merge on a PR. `git-guard.sh` blocks all three. Bringing the branch up to date
 means merging `main` into this branch (`ci-green` step 3), which leaves the PR open for review.
 
+**The repo decides its own commands and folders.** Where to put specs, how to install
+dependencies, and which checks to run before pushing all come from the repo's `CLAUDE.md`
+files: the root one, plus the `CLAUDE.md` of each package you change. Read them before
+step 1. Where they say nothing, follow what the repo already does (an existing spec folder,
+the lockfile's package manager). If neither settles it, ask rather than guess.
+
 1. **Check the starting point, and stop if any check fails.**
-   - **Find the plan**, in this order: a spec named in the arguments; a spec in `docs/specs/`
-     this session wrote; otherwise the shared understanding in this conversation, normally
+   - **Find the plan**, in this order: a spec named in the arguments; a spec in the repo's
+     spec folder that this session wrote; otherwise the shared understanding in this conversation, normally
      the closing `/grill-me` summary plus anything the user changed after it. Being run is
      the user's approval of whichever one it is, so don't ask for it again, and don't ask
      for a spec: skipping `/spec` was the user's choice. Stop only if the conversation
@@ -27,7 +33,7 @@ means merging `main` into this branch (`ci-green` step 3), which leaves the PR o
      that one decision.
    - **With no spec, record the shared understanding before editing code,** once the
      session is in its own worktree (next check). Write it to
-     `docs/specs/`, named as the `spec` skill names specs (`<ticket-id>-<short-slug>.md`,
+     the repo's spec folder, named as the `spec` skill names specs (`<ticket-id>-<short-slug>.md`,
      lowercased, or `<short-slug>.md` with no ticket). Note at the top that it is the
      confirmed `/grill-me` summary, implemented without a separate spec. Then give each
      decision with its reason, what is out of scope, and any question left open. Copy what
@@ -43,8 +49,8 @@ means merging `main` into this branch (`ci-green` step 3), which leaves the PR o
    - If the spec's PR has inline review comments
      (`gh api repos/{owner}/{repo}/pulls/<number>/comments`) that the spec doesn't reflect
      yet, stop and ask rather than implementing an outdated spec.
-   - Dependencies are installed. A fresh worktree has no `node_modules`, so run `pnpm install`
-     at the worktree root before building or testing anything.
+   - Dependencies are installed. A fresh worktree has none, so install them the way the
+     repo's `CLAUDE.md` says before building or testing anything.
 2. **Implement the spec and nothing else.** Leave deferred items, out-of-scope items and
    Open Questions alone.
    Fill small mechanical gaps yourself and list them in the report. If the code contradicts a
@@ -54,15 +60,17 @@ means merging `main` into this branch (`ci-green` step 3), which leaves the PR o
    you changed (`git add <paths>`, never `-A`). Commit the spec with the first commit if it
    isn't committed yet. Let the pre-commit hook run; if it fails, fix what it reports.
    Commits get squash-merged, so they exist to make review easier, not for history.
-4. **Verify locally before pushing.** For code changes, run `pnpm lint:full` and the affected
-   packages' tests (`pnpm --filter <pkg> test`). Doc-only changes need neither.
+4. **Verify locally before pushing.** For code changes, run the checks the repo's `CLAUDE.md`
+   names for before a push: its lint and the affected packages' tests. If it names no such
+   checks, ask which to run. Doc-only changes need neither.
    Then go through the spec's Test Plan item by item and name the test that covers each.
    That includes work you delegated to subagents: check their tests against the plan, not
    their reports. A missing rule doesn't show in coverage, so this is the check that
    catches it; `ci-green` reads the coverage report once CI has run.
-   **Don't run `pnpm e2e` locally.** Playwright uses fixed ports (3000 and 8080) and reuses
-   any server already listening there, so in a worktree it can test another session's code,
-   or the user's own `pnpm dev`, and pass. CI's `e2e` job is the check; step 6 waits for it.
+   **Run end-to-end tests locally only if the repo's `CLAUDE.md` says a local run tests this
+   worktree's own code.** A run that reuses a server already listening on a fixed port can
+   test another session's code, or the user's own dev server, and still pass. Either way,
+   CI's end-to-end job is the check that counts; step 6 waits for it.
 5. **Open the PR as a draft.** Push with `git push -u origin HEAD`, then run `/pr-description
    --draft`. If `/spec` already opened a draft PR for this branch, that updates it: its
    description said the PR held only the spec, and now it describes the implementation.
