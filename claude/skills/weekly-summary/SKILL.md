@@ -102,3 +102,4 @@ convergence, a direction the work implies. Not a restatement of the list.
 - Describe what shipped, not how it was built or tracked.
 - If work can't be attributed to a project, put it under a plain "Other" heading rather than inventing one.
 - **Don't re-report continuing work as new.** Since this runs weekly, multi-week threads recur: a theme restated verbatim, or a document amended across several weeks (the Aug 2026 incident report landed over four commits in one week and could easily gain sections in the next). Frame these as continuations — "the editable-review work continued with…" — so a reader tracking week over week sees progress, not repetition.
+- **End with the report — no notes about coverage.** Don't flag date ranges outside the window, spans no earlier report covered, or offer a catch-up report. The window dates in the heading are the only disclosure needed; the user tracks what has been reported up, and will ask if a gap matters.
