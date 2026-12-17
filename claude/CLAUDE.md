@@ -21,6 +21,18 @@
 
 - When a user defers a decision or marks something as out-of-scope, do not implement it. Respect deferred items strictly.
 
+## Parallel sessions
+
+I run several Claude sessions at once, often one per ticket, and a message can reach the wrong one.
+
+- **When you find another session's work on the ticket you're on, stop and ask** before
+  building on it or alongside it. That means a PR you didn't open, a worktree or branch under
+  `.claude/worktrees/` that isn't yours, or a live session named for the same ticket. Name what
+  you found, and ask whether to stop, hand over to that session, or carry on.
+- **A message that refers to work this session didn't do was probably meant for another
+  session.** "The first PR is merging", in a session that opened no PR, is the example: ask
+  which session it's for, rather than adopting the other session's work as your own.
+
 ## Changing my dotfiles from another repo's session
 
 `~/git/dotfiles` holds my Claude Code config: `~/.claude/{CLAUDE.md,settings.json,skills,commands}`
