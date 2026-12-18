@@ -12,8 +12,8 @@ found fine, so I know what I can skim.
 `$ARGUMENTS` is a PR number or URL. An effort level may come before it (`high 871`), and
 `high` is the default. For my own branch, use `review-cycle`, not this skill.
 
-**Read-only.** Never check out, commit to, push to, approve, request changes on, or resolve a
-thread on the PR. Post nothing on GitHub or Linear until I ask (step 7). Don't fix anything.
+**Read-only.** Never commit to, push to, approve, request changes on, or resolve a thread on
+the PR. Post nothing on GitHub or Linear until I ask (step 7). Don't fix anything.
 A finding goes to the author as a comment. Refer to the author by their GitHub login exactly
 as it appears, and as "they" in prose.
 
@@ -25,13 +25,24 @@ as it appears, and as "they" in prose.
      Something someone has already raised doesn't get raised again. If my earlier comment was
      answered or fixed, say so.
 
-   Fetch the head without checking it out (`git fetch origin pull/<n>/head`), then read files
-   at the `headRefOid` the first command returned: `git show <headRefOid>:<path>`. Never read
-   them at `FETCH_HEAD`. Several reviews often run at once in one checkout, and each one's
-   fetch overwrites `FETCH_HEAD`, so another review's PR would be read as this one. The
-   working tree is someone else's checkout and stays as it is. Read every changed file at the
-   head, not only the diff hunks, because a bug usually needs the code around the change to
-   see it.
+   **Then review in a worktree of your own, at the PR's head.** Several reviews often run at
+   once from one checkout, and that checkout is on `main`, so reading files there would read
+   `main`'s version without any warning. From the repo's root:
+
+   ```
+   git fetch origin pull/<n>/head
+   git worktree add --detach .claude/worktrees/review-pr-<n> <headRefOid>
+   ```
+
+   Use the `headRefOid` from the first command, never `FETCH_HEAD`: each review's fetch
+   overwrites `FETCH_HEAD`, so it may already name another PR. Then switch the session into
+   the worktree with `EnterWorktree`, passing its `path`. Keep it detached, with no branch,
+   and named for the PR number, not the ticket: a worktree or branch carrying the ticket's ID
+   reads to `/start-ticket` as another session's work on that ticket. If `review-pr-<n>`
+   already exists, another session is reviewing this PR: stop and tell me.
+
+   From here on, read, search and grep in the worktree. Read every changed file there, not
+   only the diff hunks, because a bug usually needs the code around the change to see it.
 
 2. **Read the ticket and the spec.** Take the ticket ID from the title (`[AGI-123]`), then
    from the branch name or body. Read the whole ticket in Linear, including its project and
@@ -105,6 +116,10 @@ as it appears, and as "they" in prose.
      "migration is additive; old image still reads every column"), so I know what I can
      skip.
    - Dropped findings aren't listed. Mention how many there were only if it's a lot.
+
+   Then remove the worktree. It holds nothing to keep, and posting (below) needs only `gh`.
+   Leave it with `ExitWorktree` (`action: "keep"`), then run
+   `git worktree remove .claude/worktrees/review-pr-<n>` from the repo's root.
 
    **Posting, only when I ask** ("comment on the PR", "post it", "leave those comments"):
    post the comments I've kept, as I've edited them, as one review with `event: "COMMENT"`
