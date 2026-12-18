@@ -12,8 +12,8 @@ found fine, so I know what I can skim.
 `$ARGUMENTS` is a PR number or URL. An effort level may come before it (`high 871`), and
 `high` is the default. For my own branch, use `review-cycle`, not this skill.
 
-**Read-only.** Never check out, commit to, push to, approve, request changes on, or resolve a
-thread on the PR. Post nothing on GitHub or Linear until I ask (step 7). Don't fix anything.
+**Read-only.** Never commit to, push to, approve, request changes on, or resolve a thread on
+the PR. Post nothing on GitHub or Linear until I ask (step 7). Don't fix anything.
 A finding goes to the author as a comment. Refer to the author by their GitHub login exactly
 as it appears, and as "they" in prose.
 
@@ -25,10 +25,24 @@ as it appears, and as "they" in prose.
      Something someone has already raised doesn't get raised again. If my earlier comment was
      answered or fixed, say so.
 
-   Fetch the head without checking it out (`git fetch origin pull/<n>/head`), then read files
-   at that commit with `git show FETCH_HEAD:<path>`. The working tree is someone else's
-   checkout and stays as it is. Read every changed file at the head, not only the diff hunks,
-   because a bug usually needs the code around the change to see it.
+   **Then review in a worktree of your own, at the PR's head.** Several reviews often run at
+   once from one checkout, and that checkout is on `main`, so reading files there would read
+   `main`'s version without any warning.
+   - Create it with `EnterWorktree`, `name: "review-pr-<n>"`, so it belongs to this session.
+     I delete review sessions in agent view when a PR is done, and that removes the session's
+     own worktree with it. A worktree made with `git worktree add` and entered by `path`
+     isn't the session's own, so it may be left behind. Name it for the PR number, not the ticket: a worktree or branch
+     carrying the ticket's ID reads to `/start-ticket` as another session's work on that
+     ticket.
+   - Inside it, `git fetch origin pull/<n>/head`, then `git checkout --detach <headRefOid>`,
+     with the `headRefOid` from the first command. Never use `FETCH_HEAD`: each review's
+     fetch overwrites it, so it may already name another PR.
+   - If `EnterWorktree` fails because `review-pr-<n>` already exists, another session is
+     reviewing this PR. Stop and tell me which, from `ListAgents` if it shows one, so I can
+     carry on there.
+
+   From here on, read, search and grep in the worktree. Read every changed file there, not
+   only the diff hunks, because a bug usually needs the code around the change to see it.
 
 2. **Read the ticket and the spec.** Take the ticket ID from the title (`[AGI-123]`), then
    from the branch name or body. Read the whole ticket in Linear, including its project and
@@ -103,9 +117,40 @@ as it appears, and as "they" in prose.
      skip.
    - Dropped findings aren't listed. Mention how many there were only if it's a lot.
 
+   Keep the worktree, at the head just reviewed. Later rounds use it, and it goes when I
+   delete the session.
+
    **Posting, only when I ask** ("comment on the PR", "post it", "leave those comments"):
    post the comments I've kept, as I've edited them, as one review with `event: "COMMENT"`
    through `gh api repos/{owner}/{repo}/pulls/<n>/reviews`, one inline comment per finding,
    anchored at the head commit. Put Block items inline, never only in the top-level body,
    because only an inline thread blocks the merge. Never approve or request changes unless I
    say so, and never resolve a thread. Then give me the review's URL.
+
+## Later rounds
+
+Review is usually a few rounds. When the author pushes or replies, I tell this session in
+plain words ("he pushed, take another look") or run `/review-pr <n>` again here. Either way,
+run a later round, not a fresh review:
+
+1. **Note the head last reviewed.** That's the worktree's `HEAD`. Read the PR again (step 1's
+   commands), then `git fetch origin pull/<n>/head` and `git checkout --detach` the new
+   `headRefOid`. If the head hasn't moved, say so, and review only the replies.
+2. **Read the PR's threads, not this session's memory, for what was raised.** I edit draft
+   comments, drop some and write my own, so the PR is the record. Get each thread with
+   whether it's resolved (GraphQL `pullRequest.reviewThreads`), and for every one I or the
+   author started, say which it is:
+   - **Addressed:** a new commit fixes it. Check the fix in the code; a fix that's partial or
+     moves the problem stays open.
+   - **Answered:** the author replied instead of changing the code. Judge the reply on its
+     merits. If it holds up, say so; if it doesn't, draft my reply.
+   - **Open:** nothing has changed. Draft a short nudge only if it's a Block item.
+3. **Review what changed since the last head:** `git diff <old>..<new>`. If the old head isn't
+   an ancestor of the new one (a rebase or force-push), use `git range-diff` against the base
+   to find the real changes, and say that's what happened. Run step 3's bug pass on the PR
+   again, and steps 4 to 6 on the changes. Look in particular for something a fix broke
+   elsewhere. Don't re-raise a finding an earlier round dropped unless the change revives it.
+4. **Report** as in step 7, with the thread follow-ups first. Word each one as a reply on its
+   thread, since that's where it goes. Then come the new Block and Raise items, and a verdict
+   for the PR as it now stands. Posting works as in step 7: replies go on their threads, new
+   findings in one `COMMENT` review.
