@@ -26,9 +26,12 @@ as it appears, and as "they" in prose.
      answered or fixed, say so.
 
    Fetch the head without checking it out (`git fetch origin pull/<n>/head`), then read files
-   at that commit with `git show FETCH_HEAD:<path>`. The working tree is someone else's
-   checkout and stays as it is. Read every changed file at the head, not only the diff hunks,
-   because a bug usually needs the code around the change to see it.
+   at the `headRefOid` the first command returned: `git show <headRefOid>:<path>`. Never read
+   them at `FETCH_HEAD`. Several reviews often run at once in one checkout, and each one's
+   fetch overwrites `FETCH_HEAD`, so another review's PR would be read as this one. The
+   working tree is someone else's checkout and stays as it is. Read every changed file at the
+   head, not only the diff hunks, because a bug usually needs the code around the change to
+   see it.
 
 2. **Read the ticket and the spec.** Take the ticket ID from the title (`[AGI-123]`), then
    from the branch name or body. Read the whole ticket in Linear, including its project and
