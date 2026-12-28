@@ -3,6 +3,7 @@
 ## Workflow Rules
 
 - Always run tests before declaring a task complete. Never say 'tests pass' without actually running them.
+- **Never run compute-heavy work on my laptop.** Load or stress tests, benchmarks, timing sweeps, several test suites at once, or one suite run many times in a row go to GitHub Actions (push a branch) or AWS. Other sessions and I share this machine. One ordinary test run before a push is fine. If something truly has to run locally, ask first and say how many cores it will use and for how long.
 
 ## PR Creation
 
