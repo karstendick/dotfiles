@@ -34,9 +34,13 @@ as it appears, and as "they" in prose.
      isn't the session's own, so it may be left behind. Name it for the PR number, not the ticket: a worktree or branch
      carrying the ticket's ID reads to `/start-ticket` as another session's work on that
      ticket.
-   - Inside it, `git fetch origin pull/<n>/head`, then `git checkout --detach <headRefOid>`,
-     with the `headRefOid` from the first command. Never use `FETCH_HEAD`: each review's
-     fetch overwrites it, so it may already name another PR.
+   - Inside it, `gh pr checkout <n> --branch review-pr-<n>`. Being on a branch that tracks
+     the PR is what gives the session the PR's link in the footer and in agent view; a
+     detached checkout gets none. Keep `--branch`: without it, gh names the branch after the
+     author's, which carries the ticket's ID.
+   - Then check that `git rev-parse HEAD` equals the `headRefOid` from the first command. If
+     it doesn't, the author pushed in between. Stop and tell me, rather than review a head
+     the rest of step 1 didn't read.
    - If `EnterWorktree` fails because `review-pr-<n>` already exists, another session is
      reviewing this PR. Stop and tell me which, from `ListAgents` if it shows one, so I can
      carry on there.
@@ -134,8 +138,10 @@ plain words ("he pushed, take another look") or run `/review-pr <n>` again here.
 run a later round, not a fresh review:
 
 1. **Note the head last reviewed.** That's the worktree's `HEAD`. Read the PR again (step 1's
-   commands), then `git fetch origin pull/<n>/head` and `git checkout --detach` the new
-   `headRefOid`. If the head hasn't moved, say so, and review only the replies.
+   commands), then `gh pr checkout <n> --branch review-pr-<n> --force` and check `HEAD`
+   against the new `headRefOid` as in step 1. `--force` resets the branch even when the
+   author rebased; this session never commits on it, so nothing is lost. If the head hasn't
+   moved, say so, and review only the replies.
 2. **Read the PR's threads, not this session's memory, for what was raised.** I edit draft
    comments, drop some and write my own, so the PR is the record. Get each thread with
    whether it's resolved (GraphQL `pullRequest.reviewThreads`), and for every one I or the
